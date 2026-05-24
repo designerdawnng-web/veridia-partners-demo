@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veridia Partners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #0c0b09;
+  --ink-mid:    #191714;
+  --gold:       #9b7d4a;
+  --gold-light: #c9a96e;
+  --gold-dim:   rgba(155,125,74,0.15);
+  --rule:       rgba(247,244,239,0.07);
+  --col:        44vw;     /* content column width */
+  --frame:      1500px;   /* max layout frame — keeps big screens balanced */
+  --edge:       72px;     /* page gutter */
+}
+/* horizontal offset that hugs a centered max-frame on large screens */
+.frame-left  { margin-left:max(var(--edge),(100vw - var(--frame))/2); margin-right:auto; }
+.frame-right { margin-right:max(var(--edge),(100vw - var(--frame))/2); margin-left:auto; }
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:auto; overflow-x:hidden; max-width:100%; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);
+  color:rgba(247,244,239,0.82);
+  font-size:16px;
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* fixed dark atmosphere behind the sphere canvas */
+.bg-atmosphere {
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 60%, #11160e 0%, #0c0b09 58%);
+}
+
+/* ── GRAIN ── */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9100;
+  opacity:.032;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:280px;
+}
+
+/* ── CURSOR ── */
+#cur  { position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9050;transform:translate(-50%,-50%); }
+#curl { position:fixed;width:30px;height:30px;border:1px solid rgba(155,125,74,.3);border-radius:50%;pointer-events:none;z-index:9049;transform:translate(-50%,-50%);transition:border-color .25s,transform .25s; }
+
+/* ════════════════════════════════════════
+   NAV BAR
+════════════════════════════════════════ */
+.site-nav {
+  position:fixed; top:0; left:0; right:0; z-index:400;
+  height:62px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 80px;
+  background:rgba(11,10,8,0.86);
+  border-bottom:.5px solid rgba(247,244,239,0.06);
+}
+.nav-brand { display:flex; align-items:center; gap:12px; cursor:pointer; text-decoration:none; }
+.nav-mark { width:26px; height:26px; color:var(--gold-light); flex-shrink:0; transition:transform .8s cubic-bezier(.2,.7,.2,1),color .3s; }
+.nav-brand:hover .nav-mark { transform:rotate(72deg); color:var(--gold); }
+.nav-mark svg { width:100%; height:100%; display:block; }
+.nav-wordmark { display:flex; flex-direction:column; line-height:1; }
+.nav-wm-top { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:500; letter-spacing:.14em; color:rgba(247,244,239,.9); text-transform:uppercase; }
+.nav-wm-bot { font-family:'DM Sans',sans-serif; font-size:8px; font-weight:300; letter-spacing:.42em; text-transform:uppercase; color:var(--gold); margin-top:3px; }
+
+.nav-links { display:flex; align-items:stretch; height:100%; overflow-x:auto; scrollbar-width:none; }
+.nav-links::-webkit-scrollbar { display:none; }
+.nav-link {
+  font-family:'DM Sans',sans-serif;
+  font-size:11px; font-weight:300; letter-spacing:.08em; text-transform:uppercase;
+  color:rgba(247,244,239,.4);
+  background:none; border:none; border-bottom:2px solid transparent;
+  height:100%; display:flex; align-items:center; padding:0 14px; cursor:pointer; white-space:nowrap;
+  transition:color .25s, border-color .25s;
+}
+.nav-link:hover { color:rgba(247,244,239,.78); }
+.nav-link.active { color:var(--gold-light); border-bottom-color:var(--gold); font-weight:500; }
+.nav-arrow { display:inline-block; margin-left:7px; color:var(--gold); transition:transform .3s ease; }
+.nav-link:hover .nav-arrow { transform:translateX(4px); }
+
+/* ── HAMBURGER (mobile) ── */
+.nav-burger { display:none; width:28px; height:15px; position:relative; background:none; border:none; cursor:pointer; padding:0; }
+.nav-burger span { position:absolute; left:0; width:100%; height:1.5px; background:var(--gold-light); transition:transform .45s cubic-bezier(.76,0,.24,1), top .45s cubic-bezier(.76,0,.24,1), opacity .3s; }
+.nav-burger span:nth-child(1){ top:3px; }
+.nav-burger span:nth-child(2){ top:11px; }
+.nav-burger.open span:nth-child(1){ top:7px; transform:rotate(45deg); }
+.nav-burger.open span:nth-child(2){ top:7px; transform:rotate(-45deg); }
+
+/* ── DRAWER + BACKDROP ── */
+.nav-backdrop { position:fixed; inset:0; z-index:290; background:rgba(6,5,4,.5); opacity:0; pointer-events:none; transition:opacity .6s ease; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+.nav-backdrop.open { opacity:1; pointer-events:auto; }
+
+.nav-drawer {
+  position:fixed; top:0; right:0; height:100%; width:min(82vw,360px);
+  z-index:300; background:rgba(10,9,7,0.98);
+  border-left:.5px solid rgba(155,125,74,.18);
+  transform:translateX(100%);
+  transition:transform .75s cubic-bezier(.76,0,.24,1);
+  display:flex; flex-direction:column; justify-content:center;
+  padding:90px 38px 44px;
+}
+.nav-drawer.open { transform:translateX(0); }
+
+.drawer-links { display:flex; flex-direction:column; gap:2px; }
+.drawer-link {
+  font-family:'DM Sans',sans-serif; font-size:13px; font-weight:300; letter-spacing:.12em; text-transform:uppercase;
+  color:rgba(247,244,239,.45); background:none; border:none; text-align:left; cursor:pointer;
+  white-space:nowrap;
+  padding:16px 0; position:relative; display:block; width:100%;
+  opacity:0; transform:translateX(44px); filter:blur(6px);
+  transition:opacity .6s ease, transform .7s cubic-bezier(.76,0,.24,1), filter .6s ease, color .25s, font-weight .25s;
+}
+.drawer-link::after { content:''; position:absolute; left:0; bottom:9px; width:0; height:1.5px; background:var(--gold); transition:width .4s ease; }
+.drawer-link:hover { color:rgba(247,244,239,.8); }
+.drawer-link:hover::after { width:24px; }
+.drawer-link.active { color:var(--gold-light); font-weight:500; }
+.drawer-link.active::after { width:24px; }
+.dl-arrow { display:inline-block; margin-left:9px; color:var(--gold); transition:transform .3s ease; }
+.drawer-link:hover .dl-arrow { transform:translateX(5px); }
+
+/* staggered one-by-one entrance */
+.nav-drawer.open .drawer-link { opacity:1; transform:translateX(0); filter:blur(0); }
+.nav-drawer.open .drawer-link:nth-child(1){ transition-delay:.24s; }
+.nav-drawer.open .drawer-link:nth-child(2){ transition-delay:.32s; }
+.nav-drawer.open .drawer-link:nth-child(3){ transition-delay:.40s; }
+.nav-drawer.open .drawer-link:nth-child(4){ transition-delay:.48s; }
+.nav-drawer.open .drawer-link:nth-child(5){ transition-delay:.56s; }
+
+.drawer-foot { margin-top:52px; font-family:'DM Sans',sans-serif; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); opacity:0; transition:opacity .6s ease .62s; }
+.nav-drawer.open .drawer-foot { opacity:.7; }
+
+/* ── THE 3D SPHERE CANVAS — fixed, full viewport, behind content ── */
+#scene-canvas {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  pointer-events:none;
+}
+
+/* dark veil over the 3D object (under the content) — only on small screens */
+.mobile-veil { display:none; position:fixed; inset:0; z-index:1; pointer-events:none; background:rgba(10,9,7,0.62); }
+
+/* ════════════════════════════════════════
+   GENERIC SECTION + ALTERNATING ALIGNMENT
+════════════════════════════════════════ */
+.sec { position:relative; z-index:2; }
+.sec-inner { width:var(--col); max-width:600px; }
+.align-left  .sec-inner,
+.align-left  .panel-body,
+.align-left  .hero-body { margin-left:max(var(--edge),(100vw - var(--frame))/2); margin-right:auto; }
+.align-right .sec-inner,
+.align-right .panel-body,
+.align-right .hero-body { margin-left:auto; margin-right:max(var(--edge),(100vw - var(--frame))/2); text-align:right; }
+
+/* feathered readability backdrop that travels WITH the content —
+   the background itself stays perfectly still (only 3D + content move) */
+.hero-body, .panel-body, .sec-inner { position:relative; }
+.hero-body::before, .panel-body::before, .sec-inner::before {
+  content:''; position:absolute; inset:-44px -72px; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse 72% 84% at 50% 50%, rgba(12,11,9,.72) 0%, rgba(12,11,9,.38) 52%, transparent 78%);
+}
+
+/* ════════════════════════════════════════
+   HERO
+════════════════════════════════════════ */
+.s-hero {
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:62px 0 96px;
+  z-index:2;
+}
+.hero-body { width:var(--col); max-width:600px; position:relative; z-index:2; }
+
+.hero-eyebrow {
+  font-family:'DM Sans',sans-serif; font-weight:300;
+  font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold);
+  margin-bottom:34px; opacity:0; display:flex; align-items:center; gap:14px;
+}
+.hero-eyebrow::before { content:''; width:22px; height:.5px; background:var(--gold); flex-shrink:0; }
+
+.hero-headline {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(42px,5.4vw,76px);
+  font-weight:300; line-height:1.16; letter-spacing:-.022em;
+  color:rgba(247,244,239,.9); margin-bottom:40px;
+}
+.hero-headline .word { display:inline-block; overflow:hidden; vertical-align:top; margin-right:.27em; padding-bottom:.06em; }
+.hero-headline .word:last-child { margin-right:0; }
+.hero-headline .word-inner { display:inline-block; transform:translateY(110%) rotate(.6deg); opacity:0; }
+
+.hero-sub {
+  font-size:16px; font-weight:300; color:rgba(247,244,239,.36);
+  max-width:420px; line-height:1.95; opacity:0; transform:translateY(12px); filter:blur(4px);
+}
+
+.s-hero::after {
+  content:''; position:absolute; bottom:0; left:max(var(--edge),(100vw - var(--frame))/2); width:var(--col); max-width:600px; height:.5px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim) 60%,transparent); z-index:3;
+}
+
+.scroll-cue {
+  position:absolute; bottom:36px; left:max(var(--edge),(100vw - var(--frame))/2); z-index:3;
+  display:flex; align-items:center; gap:14px; opacity:0;
+}
+.scroll-cue-line { width:44px; height:.5px; background:rgba(247,244,239,.1); position:relative; overflow:hidden; }
+.scroll-cue-line::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:var(--gold); animation:drip 1.8s ease-in-out infinite; }
+@keyframes drip { 0%{left:-100%} 100%{left:100%} }
+.scroll-cue-txt { font-size:9px; letter-spacing:.3em; text-transform:uppercase; color:rgba(247,244,239,.2); }
+
+/* ════════════════════════════════════════
+   WHO COMES TO US
+════════════════════════════════════════ */
+.s-who-header {
+  margin-left:max(var(--edge),(100vw - var(--frame))/2);
+  padding:80px 0 40px;
+  display:flex; align-items:center; gap:28px;
+  max-width:min(44vw, 600px); position:relative; z-index:2;
+}
+.who-label { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); white-space:nowrap; opacity:0; transform:translateY(8px); }
+.who-rule { flex:1; height:.5px; background:var(--gold-dim); transform-origin:left; transform:scaleX(0); }
+
+.who-panel {
+  min-height:100vh; display:flex; align-items:center; position:relative; z-index:2;
+  padding:100px 0;
+}
+.panel-body { width:var(--col); max-width:520px; opacity:0; transform:translateY(32px); filter:blur(5px); }
+
+.panel-numeral { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:28px; }
+.panel-title {
+  font-family:'Cormorant Garamond',serif; font-size:clamp(34px,3.2vw,50px); font-weight:300;
+  line-height:1.1; color:rgba(247,244,239,.88); margin-bottom:28px; letter-spacing:-.02em;
+}
+.panel-body-text { font-size:16px; font-weight:300; color:rgba(247,244,239,.44); max-width:400px; line-height:1.95; }
+.align-right .panel-body-text { margin-left:auto; }
+
+/* big ghost numeral */
+.panel-index {
+  position:absolute; top:50%; transform:translateY(-50%);
+  font-family:'Cormorant Garamond',serif; font-size:160px; font-weight:300;
+  color:rgba(155,125,74,.05); line-height:1; pointer-events:none; user-select:none; z-index:1;
+}
+.align-left  .panel-index { right:14%; }
+.align-right .panel-index { left:14%; }
+
+/* ════════════════════════════════════════
+   PARTNERS
+════════════════════════════════════════ */
+.s-partners { padding:120px 0; position:relative; z-index:2; }
+.partners-eyebrow { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); margin-bottom:64px; opacity:0; transform:translateY(8px); }
+.partners-grid { display:flex; flex-direction:column; gap:56px; opacity:0; transform:translateY(24px); }
+.partner-row { display:grid; grid-template-columns:88px 1fr; gap:32px; align-items:start; }
+
+/* right-aligned partner section flips the grid */
+.align-right .partners-eyebrow { text-align:right; }
+.align-right .partner-row { grid-template-columns:1fr 88px; }
+.align-right .partner-row .partner-photo-frame { order:2; }
+.align-right .partner-row > div:not(.partner-photo-frame) { order:1; text-align:right; }
+.align-right .partner-conviction { margin-left:auto; border-left:none; border-right:.5px solid rgba(155,125,74,.25); padding-left:0; padding-right:16px; }
+
+.partner-photo-frame { width:88px; height:88px; overflow:hidden; border:.5px solid rgba(247,244,239,.1); flex-shrink:0; filter:grayscale(1); transition:filter .5s ease; }
+.partner-row:hover .partner-photo-frame { filter:grayscale(0); }
+.partner-photo-frame img { width:100%; height:100%; object-fit:cover; object-position:center top; display:block; }
+
+.partner-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:rgba(247,244,239,.88); margin-bottom:5px; letter-spacing:.01em; }
+.partner-role { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+.partner-conviction { font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:300; font-style:italic; color:rgba(247,244,239,.38); line-height:1.65; max-width:440px; padding-left:16px; border-left:.5px solid rgba(155,125,74,.25); }
+
+.partners-cta { margin-top:52px; display:inline-block; font-size:14px; color:var(--gold); cursor:pointer; border-bottom:.5px solid var(--gold-dim); padding-bottom:2px; letter-spacing:.03em; transition:color .2s,border-color .2s; opacity:0; transform:translateY(8px); }
+.partners-cta:hover { color:var(--gold-light); border-bottom-color:var(--gold); }
+
+/* ════════════════════════════════════════
+   QUIET CTA
+════════════════════════════════════════ */
+.s-cta { padding:180px 0 160px; position:relative; z-index:2; }
+.cta-pre { font-family:'DM Sans',sans-serif; font-weight:300; font-style:normal; font-size:12px; text-transform:uppercase; letter-spacing:.24em; color:rgba(247,244,239,.32); margin-bottom:20px; opacity:0; transform:translateY(10px); }
+.cta-headline {
+  font-family:'Cormorant Garamond',serif; font-size:clamp(34px,3.8vw,58px); font-weight:300;
+  color:rgba(247,244,239,.82); line-height:1.15; margin-bottom:44px; cursor:pointer;
+  display:inline-block; opacity:0; transform:translateY(28px); transition:color .3s; position:relative;
+}
+.cta-headline:hover { color:var(--gold-light); }
+.cta-arr { color:var(--gold); display:inline-block; transition:transform .3s ease; margin-left:.12em; }
+.cta-headline:hover .cta-arr { transform:translateX(10px); }
+.cta-note { font-size:12px; color:rgba(247,244,239,.3); letter-spacing:.1em; font-style:italic; opacity:0; transform:translateY(8px); }
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+.site-footer { border-top:.5px solid var(--rule); padding:36px 80px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; position:relative; z-index:2; }
+.footer-brand { font-family:'Cormorant Garamond',serif; font-size:13px; letter-spacing:.22em; color:var(--gold); }
+.footer-note  { font-size:10px; color:rgba(247,244,239,.3); letter-spacing:.06em; }
+
+/* ════════════════════════════════════════
+   MULTI-PAGE VIEWS + INNER PAGES
+════════════════════════════════════════ */
+.view { display:none; }
+.view.active { display:block; }
+
+.page { position:relative; z-index:2; padding:150px max(var(--edge),(100vw - var(--frame))/2) 120px; }
+.page-wrap { max-width:720px; }
+.page-head { margin-bottom:80px; }
+.page-eyebrow { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); display:flex; align-items:center; gap:14px; margin-bottom:30px; }
+.page-eyebrow::before { content:''; width:22px; height:.5px; background:var(--gold); }
+.page-title { font-family:'Cormorant Garamond',serif; font-size:clamp(34px,4vw,56px); font-weight:300; line-height:1.1; letter-spacing:-.02em; color:rgba(247,244,239,.9); }
+.page-title em { font-style:italic; color:var(--gold-light); }
+.page-lead { font-size:16px; color:rgba(247,244,239,.5); line-height:1.9; margin-top:28px; max-width:560px; }
+
+.page-section { margin-top:76px; }
+.page-section > p { color:rgba(247,244,239,.5); line-height:1.9; margin-bottom:16px; max-width:560px; }
+.psec-label { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); margin-bottom:28px; display:block; }
+
+/* partner letters */
+.letter-block { display:grid; grid-template-columns:120px 1fr; gap:48px; margin-bottom:72px; align-items:start; }
+.letter-photo img { width:120px; height:150px; object-fit:cover; object-position:center top; filter:grayscale(1); border:.5px solid rgba(247,244,239,.1); transition:filter .5s; display:block; }
+.letter-block:hover .letter-photo img { filter:grayscale(0); }
+.letter-photo-name { font-family:'Cormorant Garamond',serif; font-size:18px; color:rgba(247,244,239,.85); margin-top:14px; }
+.letter-photo-role { font-family:'DM Sans',sans-serif; font-weight:300; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-top:5px; }
+.letter-body p { font-size:16px; color:rgba(247,244,239,.55); line-height:1.92; margin-bottom:20px; }
+.letter-body p:first-child { color:rgba(247,244,239,.8); }
+
+.learned { margin:90px 0; padding:64px 0; border-top:.5px solid var(--rule); border-bottom:.5px solid var(--rule); text-align:center; }
+.learned p { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:20px; font-weight:300; color:rgba(247,244,239,.62); line-height:1.7; max-width:560px; margin:0 auto 18px; }
+.learned p:last-child { margin-bottom:0; }
+
+.inst-note { margin-top:56px; }
+.inst-note p { font-size:16px; color:rgba(247,244,239,.5); line-height:1.85; margin-bottom:14px; max-width:560px; }
+.text-link { color:var(--gold); text-decoration:none; border-bottom:.5px solid var(--gold-dim); cursor:pointer; transition:color .2s,border-color .2s; }
+.text-link:hover { color:var(--gold-light); border-bottom-color:var(--gold); }
+
+/* tabs */
+.tabs { border:.5px solid var(--rule); margin-top:6px; }
+.tabs-nav { display:flex; border-bottom:.5px solid var(--rule); }
+.tab-btn { font-family:'DM Sans',sans-serif; font-weight:300; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:rgba(247,244,239,.4); background:none; border:none; border-bottom:2px solid transparent; padding:16px 28px; cursor:pointer; transition:color .25s,border-color .25s; margin-bottom:-1px; white-space:nowrap; }
+.tab-btn:hover { color:rgba(247,244,239,.72); }
+.tab-btn.active { color:var(--gold-light); border-bottom-color:var(--gold); }
+.tab-panel { display:none; padding:36px 32px; }
+.tab-panel.active { display:block; }
+.tab-panel h4 { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:400; color:rgba(247,244,239,.85); margin-bottom:16px; }
+.tab-panel p { color:rgba(247,244,239,.5); line-height:1.9; }
+
+.complex-item { padding:24px 0; border-bottom:.5px solid var(--rule); }
+.complex-item:last-child { border-bottom:none; }
+.complex-item strong { display:block; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:400; color:rgba(247,244,239,.82); margin-bottom:8px; }
+.complex-item span { font-size:14px; color:rgba(247,244,239,.45); line-height:1.8; }
+
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:6px; }
+.two-col .col-label { font-family:'DM Sans',sans-serif; font-weight:300; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:18px; }
+.two-col p { color:rgba(247,244,239,.5); line-height:1.9; }
+
+.params { display:grid; grid-template-columns:1fr 1fr; gap:36px; padding:48px; border:.5px solid rgba(155,125,74,.2); background:rgba(20,17,13,.45); margin-top:6px; }
+.param .p-label { font-family:'DM Sans',sans-serif; font-weight:300; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:rgba(247,244,239,.35); margin-bottom:8px; }
+.param .p-val { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; color:rgba(247,244,239,.85); line-height:1.4; }
+.param .p-val em { font-style:italic; color:var(--gold-light); }
+
+.gold-cards { display:flex; flex-direction:column; gap:16px; margin-top:6px; }
+.gold-card { border-left:2px solid var(--gold); padding:22px 26px; background:rgba(20,17,13,.4); }
+.gold-card .gc-title { font-size:15px; color:rgba(247,244,239,.85); margin-bottom:8px; font-weight:400; }
+.gold-card .gc-body { font-size:14px; color:rgba(247,244,239,.45); line-height:1.75; }
+
+.anchor-line { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22px; font-weight:300; color:rgba(247,244,239,.78); line-height:1.5; margin-top:32px; padding-top:32px; border-top:.5px solid var(--rule); max-width:560px; }
+
+.action-line { padding:18px 0; border-bottom:.5px solid var(--rule); font-size:16px; color:rgba(247,244,239,.52); line-height:1.7; max-width:600px; }
+.action-line:last-child { border-bottom:none; }
+
+.exhale { text-align:center; padding:120px 0 30px; }
+.exhale-pre { font-family:'DM Sans',sans-serif; font-weight:300; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:rgba(247,244,239,.3); margin-bottom:22px; }
+.exhale-cta { font-family:'Cormorant Garamond',serif; font-size:clamp(30px,3.4vw,46px); font-weight:300; color:rgba(247,244,239,.85); cursor:pointer; transition:color .3s; display:inline-block; }
+.exhale-cta:hover { color:var(--gold-light); }
+.exhale-sub { font-size:13px; font-style:italic; color:rgba(247,244,239,.3); margin-top:18px; }
+
+/* contact */
+.contact-page { min-height:calc(100vh - 62px); display:flex; flex-direction:column; justify-content:center; }
+.contact-invite { text-align:center; margin:0 auto 56px; }
+.contact-invite p { font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:300; color:rgba(247,244,239,.6); line-height:1.9; margin-bottom:14px; }
+.contact-form { width:100%; }
+.cf-row { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:28px; }
+.cf-field { display:flex; flex-direction:column; gap:8px; }
+.cf-field label { font-family:'DM Sans',sans-serif; font-weight:300; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:rgba(247,244,239,.4); }
+.cf-field input, .cf-field textarea { background:none; border:none; border-bottom:.5px solid rgba(247,244,239,.15); padding:8px 0; font-family:'DM Sans',sans-serif; font-weight:300; font-size:16px; color:rgba(247,244,239,.85); outline:none; transition:border-color .25s; resize:none; width:100%; }
+.cf-field input:focus, .cf-field textarea:focus { border-bottom-color:var(--gold); }
+.cf-field.full { margin-bottom:24px; }
+.cf-foot { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.cf-note { font-size:11px; color:rgba(247,244,239,.3); }
+.cf-send { font-family:'DM Sans',sans-serif; font-size:13px; letter-spacing:.06em; color:var(--gold); background:none; border:none; cursor:pointer; transition:color .25s; }
+.cf-send:hover { color:var(--gold-light); }
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media(max-width:900px){
+  :root { --col:100vw; }
+  .mobile-veil { display:block; }
+  .site-nav { padding:0 20px; height:54px; gap:16px; }
+  .nav-wm-top { font-size:15px; }
+  .nav-wm-bot { font-size:7px; letter-spacing:.36em; }
+  .nav-mark { width:22px; height:22px; }
+  .nav-links { display:none; }
+  .nav-burger { display:block; }
+  .align-left .sec-inner,.align-left .panel-body,.align-left .hero-body,
+  .align-right .sec-inner,.align-right .panel-body,.align-right .hero-body { margin:0 24px; text-align:left; }
+  .align-right .panel-body-text { margin-left:0; }
+  .hero-body::before,.panel-body::before,.sec-inner::before { inset:-20px -24px; }
+  .hero-body, .sec-inner { width:auto; max-width:none; }
+  .s-hero { padding:88px 0 72px; }
+  .s-hero::after { left:24px; width:calc(100% - 48px); }
+  .scroll-cue { left:24px; }
+  .s-who-header { margin-left:0; padding:60px 24px 32px; max-width:100%; }
+  .panel-body { width:auto; max-width:none; }
+  .panel-index { display:none; }
+  .s-partners { padding:80px 0; }
+  .align-right .partner-row { grid-template-columns:88px 1fr; }
+  .align-right .partner-row .partner-photo-frame { order:0; }
+  .align-right .partner-row > div:not(.partner-photo-frame) { order:0; text-align:left; }
+  .align-right .partner-conviction { margin-left:0; border-left:.5px solid rgba(155,125,74,.25); border-right:none; padding-left:16px; padding-right:0; }
+  .align-right .partners-eyebrow { text-align:left; }
+  .s-cta { padding:100px 0; }
+  .site-footer { padding:28px 24px; gap:10px; align-items:flex-start; text-align:left; }
+  /* inner pages */
+  .page { padding:104px 24px 80px; }
+  .page-wrap { max-width:100%; }
+  .page-head { margin-bottom:56px; }
+  .letter-block { grid-template-columns:1fr; gap:22px; margin-bottom:56px; }
+  .two-col { grid-template-columns:1fr; gap:32px; }
+  .params { grid-template-columns:1fr; padding:32px; gap:24px; }
+  .cf-row { grid-template-columns:1fr; }
+  .tabs-nav { overflow-x:auto; }
+  .tab-btn { padding:14px 18px; }
+}
+
+/* tablet / small laptop — tighten the gutter, widen reading column */
+@media(min-width:901px) and (max-width:1280px){
+  :root { --edge:48px; }
+  .hero-body, .sec-inner { max-width:52vw; }
+  .panel-body { max-width:48vw; }
+}
+
+/* ultra-wide & 4K — let the frame breathe so content stays proportional */
+@media(min-width:2400px){
+  :root { --frame:1780px; }
+  body { font-size:16px; }
+  .page-wrap { max-width:780px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-atmosphere"></div>
+<canvas id="scene-canvas"></canvas>
+<div class="mobile-veil"></div>
+<div id="cur"></div>
+<div id="curl"></div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav class="site-nav" id="site-nav">
+  <a class="nav-brand" data-view="home">
+    <span class="nav-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13.5" stroke="currentColor" stroke-width="1"/>
+        <ellipse cx="16" cy="16" rx="13.5" ry="5.4" stroke="currentColor" stroke-width=".8"/>
+        <ellipse cx="16" cy="16" rx="5.4" ry="13.5" stroke="currentColor" stroke-width=".8"/>
+        <line x1="16" y1="1.5" x2="16" y2="30.5" stroke="currentColor" stroke-width=".7"/>
+        <circle cx="16" cy="16" r="2.1" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="nav-wordmark">
+      <span class="nav-wm-top">Veridia</span>
+      <span class="nav-wm-bot">Partners</span>
+    </span>
+  </a>
+  <div class="nav-links">
+    <button class="nav-link active" data-view="home">Home</button>
+    <button class="nav-link" data-view="partners">The Partners</button>
+    <button class="nav-link" data-view="approach">Our Approach</button>
+    <button class="nav-link" data-view="founders">For Founders</button>
+    <button class="nav-link" data-view="contact">Begin a Conversation<span class="nav-arrow">→</span></button>
+  </div>
+  <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══════════════ MOBILE DRAWER ══════════════ -->
+<div class="nav-backdrop" id="nav-backdrop"></div>
+<aside class="nav-drawer" id="nav-drawer" aria-hidden="true">
+  <nav class="drawer-links">
+    <button class="drawer-link active" data-view="home">Home</button>
+    <button class="drawer-link" data-view="partners">The Partners</button>
+    <button class="drawer-link" data-view="approach">Our Approach</button>
+    <button class="drawer-link" data-view="founders">For Founders</button>
+    <button class="drawer-link" data-view="contact">Begin a Conversation<span class="dl-arrow">→</span></button>
+  </nav>
+  <div class="drawer-foot">Clarity, before capital.</div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     VIEW: HOME
+══════════════════════════════════════════════ -->
+<main class="view active" id="view-home">
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="s-hero align-left" data-sphere="2.15">
+  <div class="hero-body">
+    <div class="hero-eyebrow">Veridia Partners</div>
+    <h1 class="hero-headline" id="hero-headline">Wealth, past a certain scale, stops being a financial problem.</h1>
+    <p class="hero-sub">Most advisory relationships are designed to simplify that structure. Ours is designed to hold it with you.</p>
+  </div>
+  <div class="scroll-cue">
+    <div class="scroll-cue-line"></div>
+    <span class="scroll-cue-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- ══════════════ WHO COMES TO US ══════════════ -->
+<div class="s-who-header">
+  <span class="who-label" id="who-label">Who comes to us</span>
+  <div class="who-rule" id="who-rule"></div>
+</div>
+
+<section class="who-panel align-right sec" id="panel-1" data-sphere="-2.15">
+  <div class="panel-index">I</div>
+  <div class="panel-body" id="pb-1">
+    <span class="panel-numeral">I — Recently Referred</span>
+    <h2 class="panel-title">Someone in your circle made a deliberate introduction.</h2>
+    <p class="panel-body-text">That tells us something about you before we speak. We work with a small number of individuals referred by people who know both us and you — and we don't take that introduction lightly. The relationship begins there, not with a form.</p>
+  </div>
+</section>
+
+<section class="who-panel align-left sec" id="panel-2" data-sphere="2.15">
+  <div class="panel-index">II</div>
+  <div class="panel-body" id="pb-2">
+    <span class="panel-numeral">II — Evaluating for a Principal</span>
+    <h2 class="panel-title">You are building a case for a family or institution.</h2>
+    <p class="panel-body-text">You need more than positioning — you need to understand how we actually think, what we refuse to do, and whether the methodology holds up under scrutiny. This site is written for that reading. We can provide documentation and direct conversation.</p>
+  </div>
+</section>
+
+<section class="who-panel align-right sec" id="panel-3" data-sphere="-2.15">
+  <div class="panel-index">III</div>
+  <div class="panel-body" id="pb-3">
+    <span class="panel-numeral">III — Navigating a Liquidity Event</span>
+    <h2 class="panel-title">The capital is there. The clarity is not — yet.</h2>
+    <p class="panel-body-text">What you're experiencing is not a financial problem. It is a structural, relational, and personal transition that happens to involve money. We've worked through that transition with founders specifically. The work begins before the allocation does.</p>
+  </div>
+</section>
+
+<!-- ══════════════ PARTNERS ══════════════ -->
+<section class="s-partners align-left sec" id="s-partners" data-sphere="2.15">
+  <div class="sec-inner">
+    <div class="partners-eyebrow" id="ptrs-eyebrow">The firm is two people</div>
+    <div class="partners-grid" id="ptrs-grid">
+
+      <div class="partner-row">
+        <div class="partner-photo-frame">
+          <img src="https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop" alt="James Whitmore" loading="lazy">
+        </div>
+        <div>
+          <div class="partner-name">James Whitmore</div>
+          <div class="partner-role">Senior Partner</div>
+          <div class="partner-conviction">"I don't build an investment framework until I understand what someone is genuinely optimising for. That question takes longer to answer than most advisors give it."</div>
+        </div>
+      </div>
+
+      <div class="partner-row">
+        <div class="partner-photo-frame">
+          <img src="https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop" alt="Elena Kaspar" loading="lazy">
+        </div>
+        <div>
+          <div class="partner-name">Elena Kaspar</div>
+          <div class="partner-role">Partner</div>
+          <div class="partner-conviction">"The hardest work happens in the months before we touch the portfolio. Most advisors skip that part. We consider it the whole point."</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="partners-cta" id="ptrs-cta" data-view="partners">Read about them →</div>
+  </div>
+</section>
+
+<!-- ══════════════ QUIET CTA ══════════════ -->
+<section class="s-cta align-right sec" id="s-cta" data-sphere="-2.15">
+  <div class="sec-inner">
+    <p class="cta-pre" id="cta-pre">When the time is right —</p>
+    <div class="cta-headline" id="cta-main" data-view="contact">Begin a conversation <span class="cta-arr">→</span></div>
+    <p class="cta-note" id="cta-note">No pitch. No proposal on the first call. Just a conversation about where you are.</p>
+  </div>
+</section>
+
+</main><!-- /view-home -->
+
+<!-- ══════════════════════════════════════════════
+     VIEW: THE PARTNERS
+══════════════════════════════════════════════ -->
+<main class="view" id="view-partners">
+  <div class="page">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="page-eyebrow reveal">The Partners</div>
+        <h1 class="page-title reveal">Philosophy <em>before</em> credentials.</h1>
+        <p class="page-lead reveal">The firm is two people. Neither of us wanted to build something that required growing beyond the number of clients we could genuinely know.</p>
+      </div>
+
+      <div class="letter-block reveal">
+        <div class="letter-photo">
+          <img src="https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=240&h=300&fit=crop" alt="James Whitmore">
+          <div class="letter-photo-name">James Whitmore</div>
+          <div class="letter-photo-role">Senior Partner</div>
+        </div>
+        <div class="letter-body">
+          <p>I've spent twenty-two years in this work. The thing that changed how I practise it was noticing how often the people we were advising had not yet been asked what they actually wanted — not from the money, but from the next thirty years.</p>
+          <p>I am not in a hurry to deploy capital before the framework for it is clear. Standard advisory practice assumes stable objectives and optimises toward them. What I kept seeing were people with significant complexity who needed someone to slow down with them before speeding up.</p>
+          <p>I believe the most expensive mistakes are made in the first year — by people acting decisively before they have a reason to.</p>
+        </div>
+      </div>
+
+      <div class="letter-block reveal">
+        <div class="letter-photo">
+          <img src="https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=240&h=300&fit=crop" alt="Elena Kaspar">
+          <div class="letter-photo-name">Elena Kaspar</div>
+          <div class="letter-photo-role">Partner</div>
+        </div>
+        <div class="letter-body">
+          <p>The question I return to most often with clients is not "what should we do with this?" It's "what problem are we actually solving?" They sound like the same question. They are not.</p>
+          <p>I'm drawn to cases where the answers aren't obvious yet. What I've learned is that most difficulty in managing significant wealth isn't technical — it's understanding what someone is optimising for, under what constraints, when all three are genuinely in flux.</p>
+          <p>Elena oversees the diagnostic process and tax-structural work at Veridia.</p>
+        </div>
+      </div>
+
+      <div class="learned reveal">
+        <p>"There are nineteen client relationships at Veridia. That number is not accidental — it is the point."</p>
+        <p>We used to think the investment framework was the hardest part. It isn't. The hardest part is the period before the framework is clear.</p>
+      </div>
+
+      <div class="inst-note reveal">
+        <span class="psec-label">For institutional readers</span>
+        <p>James Whitmore and Elena Kaspar are available for direct conversation. We can provide registration details, client reference arrangements where appropriate, and a detailed methodology description.</p>
+        <p><span class="text-link" data-view="contact">Begin a conversation →</span></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════
+     VIEW: OUR APPROACH
+══════════════════════════════════════════════ -->
+<main class="view" id="view-approach">
+  <div class="page">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="page-eyebrow reveal">Our Approach</div>
+        <h1 class="page-title reveal">Complexity is a condition to be <em>understood</em>, not a risk to be minimised.</h1>
+        <p class="page-lead reveal">We do not begin with portfolio construction. We begin with a diagnostic — structured conversations designed to surface what is actually at stake, what is genuinely uncertain, and what should not be decided yet.</p>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">01 — What complexity looks like</span>
+        <div class="complex-item"><strong>Post-liquidity transitions</strong><span>Founders and executives who have recently sold or exited. The financial event is discrete. The structural and personal transition is not.</span></div>
+        <div class="complex-item"><strong>Multi-generational wealth</strong><span>Families where the original wealth creator is no longer the sole decision-maker. Governance and diverging objectives become as material as portfolio construction.</span></div>
+        <div class="complex-item"><strong>Cross-border complexity</strong><span>Individuals with meaningful ties to more than one jurisdiction. Tax, asset location, and regulatory exposure interact in ways a single-market framework misses.</span></div>
+        <div class="complex-item"><strong>Business succession</strong><span>Owners who have not yet separated their identity from their business, even after it has changed hands. The psychological and financial work are inseparable.</span></div>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">02 — How we think about it</span>
+        <div class="tabs">
+          <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="tab-structural">Structural</button>
+            <button class="tab-btn" data-tab="tab-temporal">Temporal</button>
+            <button class="tab-btn" data-tab="tab-relational">Relational</button>
+          </div>
+          <div class="tab-panel active" id="tab-structural">
+            <h4>Structural</h4>
+            <p>How is the capital currently organised? What legal, tax, and entity structures are in place, and what do they create or foreclose? We map this before making recommendations — because structure determines which decisions are even available.</p>
+          </div>
+          <div class="tab-panel" id="tab-temporal">
+            <h4>Temporal</h4>
+            <p>What is genuinely time-sensitive, and what is being decided prematurely under the illusion of urgency? The pressure to act quickly after a liquidity event is real — and almost always counterproductive.</p>
+          </div>
+          <div class="tab-panel" id="tab-relational">
+            <h4>Relational</h4>
+            <p>Whose interests are in the picture? Spouse, children, co-founders, existing advisors. Where is there alignment, and where is the conflict that has not yet surfaced? This dimension most often determines outcomes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">03 — What that requires</span>
+        <div class="two-col">
+          <div>
+            <div class="col-label">From us</div>
+            <p>Patience with ambiguity. We do not present a plan in the first meeting. We have no product to sell you into while we think, and we are not incentivised by transaction volume.</p>
+          </div>
+          <div>
+            <div class="col-label">From the client</div>
+            <p>Willingness to move at the pace the work requires. Founders arrive with a bias toward action — that bias produced the exit. It is not always what serves the next chapter.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">04 — Investment parameters</span>
+        <div class="params">
+          <div class="param"><div class="p-label">Minimum investable assets</div><div class="p-val"><em>$25M</em></div></div>
+          <div class="param"><div class="p-label">Client type</div><div class="p-val">Individuals &amp; families only</div></div>
+          <div class="param"><div class="p-label">Fee structure</div><div class="p-val">Fee-only retainer. <em>No commissions.</em></div></div>
+          <div class="param"><div class="p-label">Registration</div><div class="p-val">Registered Investment Adviser</div></div>
+        </div>
+      </div>
+
+      <div class="exhale reveal">
+        <div class="exhale-pre">How a relationship begins</div>
+        <div class="exhale-cta" data-view="contact">Schedule that conversation →</div>
+        <div class="exhale-sub">Typically 45–60 minutes, held with both partners.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════
+     VIEW: FOR FOUNDERS
+══════════════════════════════════════════════ -->
+<main class="view" id="view-founders">
+  <div class="page">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div class="page-eyebrow reveal">For Founders</div>
+        <h1 class="page-title reveal">A liquidity event is not the end of a transition. It is the <em>beginning</em> of one.</h1>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">01 — What most advisors do</span>
+        <p>When a founder closes a significant exit, the advisory response is fast and familiar: risk assessment, asset allocation, a diversification plan, a recommendation to deploy before year-end. For most wealthy clients, that process is correct.</p>
+        <div class="anchor-line">Founders, in the first one to three years after an exit, almost never have the settled objectives that process assumes.</div>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">02 — Why that's often wrong</span>
+        <div class="gold-cards">
+          <div class="gold-card"><div class="gc-title">Objectives get locked in before they're real</div><div class="gc-body">Month-three answers to "what do you want?" are placeholders. The allocation built around them will feel wrong in two years.</div></div>
+          <div class="gold-card"><div class="gc-title">The allocation reflects the capital, not the complexity</div><div class="gc-body">Diversification is the right answer to the wrong question. The right question is what structure this capital needs before it gets allocated to anything.</div></div>
+          <div class="gold-card"><div class="gc-title">The first relationship becomes the default</div><div class="gc-body">Most founders stay with the first advisor they engage after an exit — not because it was right, but because switching is painful. That inertia compounds.</div></div>
+        </div>
+      </div>
+
+      <div class="page-section reveal">
+        <span class="psec-label">03 — What we do instead</span>
+        <div class="action-line">We start with the transition, not the capital. The first months are about understanding the situation precisely enough to know which decisions are actually open.</div>
+        <div class="action-line">We do not present an investment proposal until the structural decisions that should precede it are clear. We work with tax and legal advisors directly.</div>
+        <div class="action-line">We design for how objectives will evolve, rather than committing prematurely to a framework that becomes a constraint.</div>
+      </div>
+
+      <div class="exhale reveal">
+        <div class="exhale-pre">There is no right time to reach out</div>
+        <div class="exhale-cta" data-view="contact">Start a conversation →</div>
+        <div class="exhale-sub">No pitch. No proposal on the first call. Just a conversation about where you are.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════
+     VIEW: BEGIN A CONVERSATION
+══════════════════════════════════════════════ -->
+<main class="view" id="view-contact">
+  <div class="page contact-page">
+    <div class="page-wrap" style="max-width:560px;margin:0 auto;">
+      <div class="contact-invite reveal">
+        <p>There is no intake process here.</p>
+        <p>The first thing that happens when you reach out is a conversation — about 45–60 minutes, with both partners, about where you are. We don't come with an agenda, and we don't follow up aggressively.</p>
+      </div>
+      <div class="contact-form reveal">
+        <div class="cf-row">
+          <div class="cf-field"><label>Name</label><input type="text" autocomplete="name"></div>
+          <div class="cf-field"><label>Email</label><input type="email" autocomplete="email"></div>
+        </div>
+        <div class="cf-field full"><label>What's on your mind</label><textarea rows="3"></textarea></div>
+        <div class="cf-foot">
+          <span class="cf-note">We respond within two business days. No automated reply.</span>
+          <button class="cf-send" type="button">Send →</button>
+        </div>
+        <div class="inst-note" style="margin-top:48px;">
+          <p style="font-size:13px;color:rgba(247,244,239,.4);">Evaluating on behalf of a family office or institution? Mention that in your note, or write to <span class="text-link">institutional@veridiapartners.com</span>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer class="site-footer">
+  <div class="footer-brand">Veridia Partners</div>
+  <div class="footer-note">Clarity, before capital.</div>
+</footer>
+
+<!-- ── SCRIPTS ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<script>
+"use strict";
+gsap.registerPlugin(ScrollTrigger);
+
+/* ───────── CURSOR ───────── */
+(function(){
+  const dot=document.getElementById('cur'), ring=document.getElementById('curl');
+  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function tick(){ rx+=(mx-rx)*.13; ry+=(my-ry)*.13;
+    dot.style.left=mx+'px';dot.style.top=my+'px';ring.style.left=rx+'px';ring.style.top=ry+'px';
+    requestAnimationFrame(tick);})();
+  document.querySelectorAll('.panel-body,.partner-row,.cta-headline,.partners-cta,.hero-body,.nav-link,.nav-brand,.tab-btn,.text-link,.exhale-cta,.cf-send,.letter-block').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{dot.style.transform='translate(-50%,-50%) scale(2.2)';ring.style.transform='translate(-50%,-50%) scale(1.8)';ring.style.borderColor='rgba(155,125,74,.55)';});
+    el.addEventListener('mouseleave',()=>{dot.style.transform='translate(-50%,-50%) scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(155,125,74,.3)';});
+  });
+})();
+
+/* ───────── PAGE SWITCHING ───────── */
+function showPage(view){
+  const target=document.getElementById('view-'+view);
+  if(!target) return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  target.classList.add('active');
+  document.querySelectorAll('.nav-link,.drawer-link').forEach(l=>l.classList.toggle('active', l.dataset.view===view));
+  window.scrollTo(0,0);
+  if(window.__sphere) window.__sphere.setView(view);
+  if(window.ScrollTrigger) ScrollTrigger.refresh();
+  revealView(view);
+}
+function revealView(view){
+  const v=document.getElementById('view-'+view);
+  if(!v) return;
+  const els=v.querySelectorAll('.reveal');
+  if(!els.length) return;
+  gsap.fromTo(els,{opacity:0,y:26,filter:'blur(4px)'},
+    {opacity:1,y:0,filter:'blur(0px)',duration:.85,ease:'power3.out',stagger:.07,overwrite:'auto'});
+}
+(function(){
+  /* nav + any element carrying data-view navigates */
+  document.querySelectorAll('[data-view]').forEach(el=>{
+    el.addEventListener('click',()=>showPage(el.dataset.view));
+  });
+  /* tabs (Our Approach) */
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const group=btn.closest('.tabs');
+      group.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      group.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel=group.querySelector('#'+btn.dataset.tab);
+      if(panel) panel.classList.add('active');
+    });
+  });
+})();
+
+/* ───────── MOBILE DRAWER ───────── */
+(function(){
+  const burger=document.getElementById('nav-burger');
+  const drawer=document.getElementById('nav-drawer');
+  const backdrop=document.getElementById('nav-backdrop');
+  if(!burger||!drawer||!backdrop) return;
+  function setOpen(open){
+    burger.classList.toggle('open',open);
+    drawer.classList.toggle('open',open);
+    backdrop.classList.toggle('open',open);
+    burger.setAttribute('aria-expanded',open?'true':'false');
+    drawer.setAttribute('aria-hidden',open?'false':'true');
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  }
+  burger.addEventListener('click',()=> setOpen(!drawer.classList.contains('open')) );
+  backdrop.addEventListener('click',()=> setOpen(false) );
+  document.querySelectorAll('.drawer-link').forEach(l=> l.addEventListener('click',()=> setOpen(false)) );
+  addEventListener('keydown',e=>{ if(e.key==='Escape') setOpen(false); });
+  addEventListener('resize',()=>{ if(innerWidth>900) setOpen(false); });
+})();
+
+/* ════════════════════════════════════════
+   THREE.JS — PROCEDURAL ARMILLARY SPHERE
+   (no iframe, no frame — just the object)
+════════════════════════════════════════ */
+(function(){
+  const canvas=document.getElementById('scene-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 100);
+  camera.position.set(0,0,6.6);
+
+  /* ── Materials: warm antique brass ── */
+  const brass = new THREE.MeshStandardMaterial({ color:0xb8924f, metalness:0.95, roughness:0.32, emissive:0x3a2a12, emissiveIntensity:0.22 });
+  const brassPale = new THREE.MeshStandardMaterial({ color:0xd8b878, metalness:0.9, roughness:0.36, emissive:0x2a1f0e, emissiveIntensity:0.18 });
+
+  /* ── Pivot (handles side-to-side glide) ── */
+  const pivot = new THREE.Group();
+  scene.add(pivot);
+
+  /* ── Tilt group (the stand tilt, like a real armillary) ── */
+  const tilt = new THREE.Group();
+  tilt.rotation.z = 0.40;          // ~23° lean
+  tilt.rotation.x = 0.18;
+  pivot.add(tilt);
+
+  /* ── Spin group (scroll + auto rotation) ── */
+  const spin = new THREE.Group();
+  tilt.add(spin);
+
+  const R = 1.75, tube = 0.02, seg = 140;
+  function ring(radius, thick, mat){ return new THREE.Mesh(new THREE.TorusGeometry(radius, thick, 18, seg), mat); }
+
+  // Meridian (vertical N–S)
+  spin.add(ring(R, tube*1.4, brass));
+  // Colure (vertical, perpendicular)
+  const colure = ring(R, tube, brass); colure.rotation.y = Math.PI/2; spin.add(colure);
+  // Equator (horizontal)
+  const equator = ring(R, tube, brassPale); equator.rotation.x = Math.PI/2; spin.add(equator);
+  // Ecliptic (tilted band — thicker, the zodiac belt)
+  const ecliptic = ring(R, tube*1.7, brassPale); ecliptic.rotation.x = Math.PI/2; ecliptic.rotation.z = 0.41; spin.add(ecliptic);
+  // Tropics (small horizontal rings above/below)
+  const tr = R*Math.cos(0.41), ty = R*Math.sin(0.41);
+  [1,-1].forEach(s=>{ const t=ring(tr, tube*0.55, brass); t.rotation.x=Math.PI/2; t.position.y=ty*s; spin.add(t); });
+  // A 45° diagonal ring for richness
+  const diag = ring(R, tube*0.7, brass); diag.rotation.x = Math.PI/2; diag.rotation.z = Math.PI/4; spin.add(diag);
+
+  // Polar axis rod
+  const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,R*2.5,12), brass); spin.add(axis);
+  // Axis finials
+  [1,-1].forEach(s=>{ const k=new THREE.Mesh(new THREE.SphereGeometry(0.05,16,16),brassPale); k.position.y=R*1.25*s; spin.add(k); });
+
+  // Central sphere (Earth)
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.26,40,40),
+    new THREE.MeshStandardMaterial({color:0x8a6d3f,metalness:0.7,roughness:0.5,emissive:0x1a1206,emissiveIntensity:0.35}));
+  spin.add(core);
+
+  /* ── Lighting ── */
+  scene.add(new THREE.AmbientLight(0x2a2018, 0.85));
+  const key = new THREE.DirectionalLight(0xfff2dc, 2.3); key.position.set(4,5,6); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xc9a96e, 1.7); rim.position.set(-5,-1,-4); scene.add(rim);
+  const fill = new THREE.PointLight(0x9b7d4a, 1.3, 24); fill.position.set(-2,3,4); scene.add(fill);
+
+  /* ── Particle dust (subtle, throughout) ── */
+  const pCount=130, pPos=new Float32Array(pCount*3), pVel=[], pPhi=[];
+  for(let i=0;i<pCount;i++){
+    pPos[i*3]=(Math.random()-.5)*16; pPos[i*3+1]=(Math.random()-.5)*10; pPos[i*3+2]=(Math.random()-.5)*6;
+    pVel.push({x:(Math.random()-.5)*0.004,y:(Math.random()-.5)*0.003}); pPhi.push(Math.random()*Math.PI*2);
+  }
+  const pGeo=new THREE.BufferGeometry(); pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+  const dust=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xc9a96e,size:0.03,transparent:true,opacity:0.32,sizeAttenuation:true,depthWrite:false}));
+  scene.add(dust);
+
+  /* ── Sizing ── */
+  function resize(){
+    renderer.setSize(innerWidth,innerHeight,false);
+    camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  }
+  resize(); addEventListener('resize',resize);
+
+  /* ── Scroll progress (whole page) → rotation ── */
+  let scrollProg=0;
+  ScrollTrigger.create({ trigger:document.documentElement, start:'top top', end:'bottom bottom',
+    onUpdate:s=>{ scrollProg=s.progress; } });
+
+  /* ── Side-to-side movement — GSAP, ease-out, ~600ms ── */
+  const sphereState = { x:(innerWidth<900)?0:2.15, flourish:0 };
+  let currentView = 'home';
+  const mobile = ()=> innerWidth < 900;
+  function moveSphereTo(x){
+    gsap.to(sphereState, { x:x, duration:0.9, ease:'power2.out', overwrite:'auto' });
+    // a graceful quarter-turn that rides along with the side change
+    gsap.to(sphereState, { flourish:'+=' + (Math.PI*0.45), duration:0.9, ease:'power2.out' });
+  }
+  document.querySelectorAll('[data-sphere]').forEach(el=>{
+    const x = parseFloat(el.dataset.sphere);
+    ScrollTrigger.create({
+      trigger:el, start:'top center', end:'bottom center',
+      onEnter:()=>{ if(currentView==='home') moveSphereTo(mobile()?0:x); },
+      onEnterBack:()=>{ if(currentView==='home') moveSphereTo(mobile()?0:x); }
+    });
+  });
+
+  /* ── Per-view sphere placement (inner pages park it to the side) ── */
+  window.__sphere = {
+    setView(v){
+      currentView = v;
+      moveSphereTo( mobile() ? 0 : (v==='home' ? 2.15 : 2.85) );
+    }
+  };
+  /* keep the sphere correctly placed when the viewport crosses breakpoints */
+  addEventListener('resize', ()=>{ window.__sphere.setView(currentView); });
+
+  /* ── Entrance ── */
+  let bornT = 0;
+  let smoothScroll = 0;
+
+  /* ── Render loop ── */
+  let t=0;
+  (function animate(){
+    requestAnimationFrame(animate);
+    t += 0.0016;
+    bornT = Math.min(1, bornT + 0.012);
+    const ease = 1 - Math.pow(1-bornT, 3);
+
+    // eased scroll value → no rotation snap when switching pages
+    smoothScroll += (scrollProg - smoothScroll) * 0.06;
+
+    pivot.position.x = sphereState.x;
+    pivot.position.y = Math.sin(t*0.6) * 0.08;        // gentle float
+    pivot.scale.setScalar(0.6 + ease*0.4);            // entrance scale
+
+    // rotation: gentle auto-spin + eased scroll + side-change flourish
+    spin.rotation.y = t*0.42 + smoothScroll * Math.PI * 2.6 + sphereState.flourish;
+    spin.rotation.x = Math.sin(smoothScroll * Math.PI * 2) * 0.16;
+
+    // dust drift
+    const dp=pGeo.attributes.position.array;
+    for(let i=0;i<pCount;i++){
+      dp[i*3]   += pVel[i].x + Math.sin(t*0.6+pPhi[i])*0.0009;
+      dp[i*3+1] += pVel[i].y + Math.cos(t*0.4+pPhi[i])*0.0006;
+      if(dp[i*3]>8)dp[i*3]=-8; if(dp[i*3]<-8)dp[i*3]=8;
+      if(dp[i*3+1]>5)dp[i*3+1]=-5; if(dp[i*3+1]<-5)dp[i*3+1]=5;
+    }
+    pGeo.attributes.position.needsUpdate=true;
+
+    renderer.render(scene,camera);
+  })();
+})();
+
+/* ════════════════════════════════════════
+   HERO TEXT REVEAL
+════════════════════════════════════════ */
+(function(){
+  const hl=document.getElementById('hero-headline');
+  const raw=hl.textContent.trim(); hl.innerHTML='';
+  raw.split(' ').forEach(w=>{
+    const wrap=document.createElement('span'); wrap.className='word';
+    const inner=document.createElement('span'); inner.className='word-inner'; inner.textContent=w;
+    wrap.appendChild(inner); hl.appendChild(wrap);
+  });
+  const inners=hl.querySelectorAll('.word-inner');
+  gsap.timeline({delay:.3})
+    .to('.hero-eyebrow',{opacity:1,duration:.7,ease:'power2.out'})
+    .to(inners,{translateY:'0%',rotate:0,opacity:1,duration:.88,ease:'power3.out',stagger:.052},'-=.25')
+    .to('.hero-sub',{opacity:1,translateY:0,filter:'blur(0px)',duration:.75,ease:'power2.out'},'-=.3')
+    .to('.scroll-cue',{opacity:1,duration:.5},'-=.1');
+})();
+
+/* ════════════════════════════════════════
+   SECTION REVEALS
+════════════════════════════════════════ */
+(function(){
+  gsap.to('#who-label',{opacity:1,translateY:0,duration:.7,ease:'power2.out',scrollTrigger:{trigger:'.s-who-header',start:'top 82%'}});
+  gsap.to('#who-rule',{scaleX:1,duration:1.3,ease:'power2.inOut',scrollTrigger:{trigger:'.s-who-header',start:'top 80%'}});
+
+  ['pb-1','pb-2','pb-3'].forEach(id=>{
+    gsap.to('#'+id,{opacity:1,translateY:0,filter:'blur(0px)',duration:.95,ease:'power2.out',
+      scrollTrigger:{trigger:'#'+id,start:'top 75%',toggleActions:'play none none none'}});
+  });
+
+  gsap.to('#ptrs-eyebrow',{opacity:1,translateY:0,duration:.7,ease:'power2.out',scrollTrigger:{trigger:'#s-partners',start:'top 82%'}});
+  gsap.to('#ptrs-grid',{opacity:1,translateY:0,duration:1,ease:'power2.out',delay:.1,scrollTrigger:{trigger:'#s-partners',start:'top 78%'}});
+  gsap.to('#ptrs-cta',{opacity:1,translateY:0,duration:.7,ease:'power2.out',delay:.25,scrollTrigger:{trigger:'#s-partners',start:'top 78%'}});
+
+  gsap.to('#cta-pre',{opacity:1,translateY:0,duration:.7,ease:'power2.out',scrollTrigger:{trigger:'#s-cta',start:'top 78%'}});
+  gsap.to('#cta-main',{opacity:1,translateY:0,duration:1,ease:'power2.out',delay:.12,scrollTrigger:{trigger:'#s-cta',start:'top 78%'}});
+  gsap.to('#cta-note',{opacity:1,translateY:0,duration:.75,ease:'power2.out',delay:.25,scrollTrigger:{trigger:'#s-cta',start:'top 78%'}});
+})();
+</script>
+</body>
+</html>
